@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gotrust Style Palette & Design Tokens</title>
+    <meta name="description" content="Hệ thống Design Tokens và Style Palette chuẩn phát triển giao diện dựa trên thiết kế tuyển dụng Gotrust. Bao gồm màu sắc, typography, spacing, buttons, tags và panels.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================
+           GOTRUST DESIGN TOKENS (CSS VARIABLES)
+           ========================================== */
+        :root {
+            /* Colors */
+            --color-bg-base: #06121e;
+            --color-bg-darker: #040d17;
+            --color-panel-bg: rgba(10, 22, 38, 0.7);
+            --color-panel-border: rgba(73, 227, 255, 0.15);
+            --color-panel-border-glow: rgba(73, 227, 255, 0.3);
+            
+            --color-cyan: #00f0ff;
+            --color-cyan-glow: rgba(0, 240, 255, 0.4);
+            --color-cyan-muted: rgba(0, 240, 255, 0.12);
+            --color-cyan-hover: #49e3ff;
+            
+            --color-teal: #10b981;
+            --color-teal-glow: rgba(16, 185, 129, 0.3);
+            --color-teal-muted: rgba(16, 185, 129, 0.1);
+            
+            --color-text-primary: #ffffff;
+            --color-text-secondary: #94a3b8;
+            --color-text-muted: #4e6178;
+            
+            /* Typography */
+            --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-display: 'Plus Jakarta Sans', var(--font-primary);
+            
+            /* Spacing (4px grid) */
+            --space-2xs: 4px;
+            --space-xs: 8px;
+            --space-sm: 12px;
+            --space-md: 16px;
+            --space-lg: 20px;
+            --space-xl: 24px;
+            --space-2xl: 32px;
+            --space-3xl: 48px;
+            --space-4xl: 64px;
+            
+            /* Borders & Shadows */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-pill: 9999px;
+            
+            --shadow-glow-cyan: 0 0 20px rgba(0, 240, 255, 0.15);
+            --shadow-glow-teal: 0 0 15px rgba(16, 185, 129, 0.1);
+            --shadow-panel: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            
+            /* Grid overlay config */
+            --grid-line-color: rgba(0, 240, 255, 0.03);
+            --grid-size: 24px;
+        }
+
+        /* Base Reset & Styling */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background-color: var(--color-bg-base);
+            color: var(--color-text-primary);
+            font-family: var(--font-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--grid-line-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line-color) 1px, transparent 1px);
+            background-size: var(--grid-size) var(--grid-size);
+            background-position: center center;
+            z-index: -2;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Glowing blob background */
+        body::after {
+            content: '';
+            position: fixed;
+            top: -10%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, rgba(16, 185, 129, 0.02) 50%, transparent 70%);
+            filter: blur(80px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            bottom: -20%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.04) 0%, transparent 60%);
+            filter: blur(100px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Layout Container */
+        .app-container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-3xl) var(--space-xl);
+            gap: var(--space-3xl);
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            position: sticky;
+            top: var(--space-3xl);
+            height: calc(100vh - 120px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand-section {
+            margin-bottom: var(--space-2xl);
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xs);
+        }
+
+        .brand-logo svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--color-cyan);
+            filter: drop-shadow(0 0 8px var(--color-cyan-glow));
+        }
+
+        .brand-name {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--color-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-desc {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2xs);
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            padding: var(--space-sm) var(--space-md);
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 2px solid transparent;
+        }
+
+        .nav-item a:hover {
+            color: var(--color-cyan);
+            background: rgba(0, 240, 255, 0.03);
+            border-left-color: var(--color-cyan-glow);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active a {
+            color: var(--color-text-primary);
+            background: rgba(0, 240, 255, 0.06);
+            border-left-color: var(--color-cyan);
+            font-weight: 600;
+            box-shadow: inset 1px 0 0 0 rgba(0, 240, 255, 0.1);
+        }
+
+        .sidebar-footer {
+            padding-top: var(--space-md);
+            border-top: 1px solid var(--color-panel-border);
+            font-size: 12px;
+            color: var(--color-text-muted);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4xl);
+        }
+
+        /* Section Layout */
+        .section-card {
+            background: var(--color-panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--color-panel-border);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2xl);
+            box-shadow: var(--shadow-panel);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--color-panel-border-glow), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .section-card:hover {
+            border-color: rgba(0, 240, 255, 0.25);
+            box-shadow: var(--shadow-panel), 0 0 30px rgba(0, 240, 255, 0.03);
+        }
+
+        .section-card:hover::before {
+            opacity: 1;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-xl);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: var(--space-md);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .section-title span {
+            color: var(--color-cyan);
+            text-shadow: 0 0 10px var(--color-cyan-glow);
+        }
+
+        .section-badge {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: var(--color-cyan-muted);
+            color: var(--color-cyan);
+            padding: var(--space-2xs) var(--space-sm);
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+        }
+
+        /* 1. Mood Section */
+        .mood-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: var(--space-xl);
+        }
+
+        .mood-desc-box {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .mood-desc-box p {
+            color: var(--color-text-secondary);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .mood-tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+            margin-top: var(--space-sm);
+        }
+
+        .mood-keyword {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--color-text-primary);
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .mood-keyword svg {
+            width: 14px;
+            height: 14px;
+            stroke: var(--color-cyan);
+        }
+
+        /* Concept Card Simulation */
+        .concept-preview-card {
+            background: var(--color-bg-darker);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            position: relative;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .concept-preview-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, transparent 70%);
+            filter: blur(20px);
+            pointer-events: none;
+        }
+
+        .concept-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .concept-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--color-cyan), var(--color-teal));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        }
+
+        .concept-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: #000;
+        }
+
+        .concept-logo-text {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+
+        .concept-logo-sub {
+            font-size: 8px;
+            color: var(--color-text-secondary);
+            letter-spacing: 0.5px;
+        }
+
+        .concept-hiring {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-teal);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+            margin-top: var(--space-xs);
+        }
+
+        .concept-hiring::before {
+            content: '';
+            position: absolute;
+            left: -16px;
+            top: 50%;
+            width: 8px;
+            height: 1px;
+            background: var(--color-teal);
+        }
+
+        .concept-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .concept-title span {
+            color: var(--color-cyan);
+        }
+
+        .concept-desc {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+        }
+
+        /* 2. Colors Section */
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: var(--space-md);
+        }
+
+        .color-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .color-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--color-cyan-glow);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 10px rgba(0, 240, 255, 0.05);
+        }
+
+        .color-preview {
+            height: 120px;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .color-card:hover .color-preview {
+            transform: scale(1.02);
+        }
+
+        .color-info {
+            padding: var(--space-md);
+        }
+
+        .color-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: var(--space-2xs);
+            color: var(--color-text-primary);
+        }
+
+        .color-hex {
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .color-variable {
+            font-family: monospace;
+            font-size: 11px;
+            color: var(--color-cyan);
+            margin-top: var(--space-2xs);
+            background: rgba(0, 240, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .copy-indicator {
+            position: absolute;
+            top: var(--space-xs);
+            right: var(--space-xs);
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--color-cyan);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(-5px);
+            transition: all 0.2s ease;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--color-cyan-glow);
+        }
+
+        .color-card:hover .copy-indicator {
+            opacity: 0.8;
+            transform: translateY(0);
+        }
+
+        /* 3. Background Section */
+        .bg-demo-box {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: var(--space-2xl);
+        }
+
+        .bg-control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .bg-control-panel p {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            margin-bottom: var(--space-xs);
+        }
+
+        .bg-toggle-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--color-text-primary);
+            padding: var(--space-md);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .bg-toggle-btn:hover {
+            background: rgba(0, 240, 255, 0.04);
+            border-color: var(--color-cyan-glow);
+        }
+
+        .bg-toggle-btn.active {
+            background: rgba(0, 240, 255, 0.08);
+            border-color: var(--color-cyan);
+            box-shadow: var(--shadow-glow-cyan);
+        }
+
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #1e293b;
+            border-radius: var(--radius-pill);
+            position: relative;
+            transition: background 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bg-toggle-btn.active .toggle-switch {
+            background: var(--color-cyan);
+        }
+
+        .toggle-knob {
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .bg-toggle-btn.active .toggle-knob {
+            transform: translateX(20px);
+            background: var(--color-bg-base);
+        }
+
+        .bg-code-container {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            padding: 0 var(--space-xs);
+        }
+
+        .code-box {
+            background: var(--color-bg-darker);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            font-family: 'Fira Code', Consolas, Monaco, monospace;
+            font-size: 13px;
+            color: #e2e8f0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-box pre {
+            margin: 0;
+        }
+
+        .btn-copy-code {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--color-text-secondary);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-copy-code:hover {
+            background: var(--color-cyan-muted);
+            color: var(--color-cyan);
+            border-color: var(--color-cyan-glow);
+        }
+
+        /* 4. Fonts/Typologies Section */
+        .font-showcase {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xl);
+        }
+
+        .font-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: var(--space-xl);
+        }
+
+        .font-meta-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+        }
+
+        .font-family-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+            color: var(--color-cyan);
+        }
+
+        .font-family-sample {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: var(--space-xs);
+        }
+
+        .font-family-desc {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .typography-hierarchy {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .typo-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: var(--space-xl);
+            align-items: center;
+        }
+
+        .typo-label {
+            font-family: monospace;
+            font-size: 12px;
+            color: var(--color-text-muted);
+        }
+
+        .typo-preview-h1 {
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        .typo-preview-h1 span {
+            color: var(--color-cyan);
+        }
+
+        .typo-preview-h2 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .typo-preview-label {
+            font-family: var(--font-primary);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-teal);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .typo-preview-body {
+            font-family: var(--font-primary);
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        /* 5. Spacing Section */
+        .spacing-scale {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .spacing-row {
+            display: grid;
+            grid-template-columns: 100px 120px 1fr;
+            gap: var(--space-xl);
+            align-items: center;
+        }
+
+        .spacing-name {
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--color-cyan);
+        }
+
+        .spacing-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+
+        .spacing-bar-container {
+            background: rgba(255,255,255,0.03);
+            border-radius: var(--radius-sm);
+            height: 24px;
+            display: flex;
+            align-items: center;
+            padding-left: var(--space-xs);
+        }
+
+        .spacing-bar {
+            background: linear-gradient(90deg, var(--color-cyan), var(--color-teal));
+            height: 10px;
+            border-radius: 5px;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+        }
+
+        /* 6. Buttons Section */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-2xl);
+        }
+
+        .buttons-showcase {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+        }
+
+        .button-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xl);
+        }
+
+        .button-label {
+            font-family: monospace;
+            font-size: 12px;
+            color: var(--color-text-muted);
+            width: 100px;
+        }
+
+        /* The Custom Button from the Gotrust layout */
+        .btn-gotrust {
+            background: transparent;
+            color: var(--color-text-primary);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: var(--radius-pill);
+            padding: var(--space-sm) var(--space-xl);
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gotrust:hover {
+            border-color: var(--color-cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25), inset 0 0 10px rgba(0, 240, 255, 0.1);
+            color: var(--color-cyan);
+            transform: translateY(-1px);
+        }
+
+        .btn-gotrust:active {
+            transform: translateY(1px);
+            box-shadow: 0 0 5px rgba(0, 240, 255, 0.1);
+        }
+
+        .btn-gotrust.disabled,
+        .btn-gotrust:disabled {
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--color-text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 7. Tags Section */
+        .tags-showcase-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-2xl);
+        }
+
+        .tags-group {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .tags-group-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: var(--space-xs);
+        }
+
+        .tags-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+        /* Custom Tag Styles */
+        /* Outline Tag Style (left side in image) */
+        .tag-outline {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            transition: all 0.2s ease;
+        }
+
+        .tag-outline:hover {
+            color: var(--color-cyan);
+            border-color: rgba(0, 240, 255, 0.3);
+            background: rgba(0, 240, 255, 0.02);
+        }
+
+        /* Solid Tag Style (right/tech stack list in image) */
+        .tag-solid {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-cyan);
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            padding: 5px 12px;
+            border-radius: var(--radius-md);
+            letter-spacing: 0.2px;
+            transition: all 0.2s ease;
+        }
+
+        .tag-solid:hover {
+            background: rgba(0, 240, 255, 0.18);
+            border-color: rgba(0, 240, 255, 0.4);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.08);
+            transform: translateY(-1px);
+        }
+
+        /* 8. Panels Section */
+        .panels-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: var(--space-2xl);
+            align-items: start;
+        }
+
+        /* Exact Replica Panel of 'Role Snapshot' */
+        .panel-replica {
+            background: var(--color-panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--color-panel-border);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-panel);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xl);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .panel-replica:hover {
+            border-color: rgba(0, 240, 255, 0.2);
+            box-shadow: var(--shadow-panel), 0 0 25px rgba(0, 240, 255, 0.04);
+        }
+
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .snapshot-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .snapshot-item {
+            display: flex;
+            gap: var(--space-md);
+            align-items: flex-start;
+        }
+
+        .snapshot-num {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-cyan);
+            background: var(--color-cyan-muted);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .snapshot-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .snapshot-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .snapshot-value {
+            font-size: 12px;
+            color: var(--color-text-primary);
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .snapshot-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            margin: var(--space-xs) 0;
+        }
+
+        .panel-tech-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: var(--space-xs);
+        }
+
+        .panel-tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+        }
+
+        /* Toast Alert for Copying */
+        .toast {
+            position: fixed;
+            bottom: var(--space-xl);
+            right: var(--space-xl);
+            background: var(--color-bg-darker);
+            border: 1px solid var(--color-cyan);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-xl);
+            color: var(--color-text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shadow-glow-cyan), 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            z-index: 1000;
+            transform: translateY(100px) scale(0.9);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            color: var(--color-cyan);
+            display: flex;
+            align-items: center;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--color-bg-base);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-cyan-glow);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .app-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                top: 0;
+                margin-bottom: var(--space-xl);
+            }
+            .nav-list {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mood-grid, .bg-demo-box, .buttons-grid, .tags-showcase-container, .panels-grid {
+                grid-template-columns: 1fr;
+            }
+            .font-meta-grid {
+                grid-template-columns: 1fr;
+            }
+            .app-container {
+                padding: var(--space-xl) var(--space-md);
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="ambient-glow-2"></div>
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="brand-section">
+                    <div class="brand-logo">
+                        <!-- Shield Checkmark Icon replicating Gotrust concept -->
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                        <h1 class="brand-name">GOTRUST</h1>
+                    </div>
+                    <p class="brand-desc">Design System & Style Palette</p>
+                </div>
+                
+                <nav aria-label="Style Palette Sections">
+                    <ul class="nav-list">
+                        <li class="nav-item active" id="nav-mood"><a href="#mood">Mood & Concept</a></li>
+                        <li class="nav-item" id="nav-colors"><a href="#colors">Colors & Gradients</a></li>
+                        <li class="nav-item" id="nav-background"><a href="#background">Background & Grid</a></li>
+                        <li class="nav-item" id="nav-fonts"><a href="#fonts">Fonts & Typography</a></li>
+                        <li class="nav-item" id="nav-spacing"><a href="#spacing">Spacing Tokens</a></li>
+                        <li class="nav-item" id="nav-buttons"><a href="#buttons">Button Elements</a></li>
+                        <li class="nav-item" id="nav-tags"><a href="#tags">Tag Badges</a></li>
+                        <li class="nav-item" id="nav-panels"><a href="#panels">Panel Containers</a></li>
+                    </ul>
+                </nav>
+            </div>
+            
+            <div class="sidebar-footer">
+                <p>Phiên bản 1.0.0</p>
+                <p>Gotrust Tech Services</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Panel -->
+        <main class="main-content">
+            
+            <!-- MOOD SECTION -->
+            <section id="mood" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#01</span> Mood & Vibe</h2>
+                    <span class="section-badge">Concept</span>
+                </div>
+                
+                <div class="mood-grid">
+                    <div class="mood-desc-box">
+                        <p>
+                            Phong cách thiết kế của Gotrust hướng tới sự <strong>hiện đại, tối giản và chuyên nghiệp</strong> dành riêng cho các sản phẩm công nghệ và lập trình viên (Developer-focused). 
+                        </p>
+                        <p>
+                            Bằng cách sử dụng nền tối sâu thẳm (Deep Navy Blue) kết hợp với các đường lưới mờ ảo (Subtle Grid) cùng ánh sáng neon màu xanh cyan/teal, giao diện mang hơi hướng kỹ thuật số nhưng vẫn rất gọn gàng, thanh lịch và tập trung tối đa vào thông tin cốt lõi.
+                        </p>
+                        
+                        <div class="mood-tags-container">
+                            <div class="mood-keyword">
+                                <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                Developer Centric
+                            </div>
+                            <div class="mood-keyword">
+                                <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                                Cyber-Clean Tech
+                            </div>
+                            <div class="mood-keyword">
+                                <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                High-Contrast Dark
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Interactive Visual Mockup representing layout -->
+                    <div class="concept-preview-card" aria-hidden="true">
+                        <div class="concept-header">
+                            <div class="concept-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="concept-logo-text">GOTRUST</div>
+                                <div class="concept-logo-sub">TECHNOLOGY SERVICES</div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="concept-hiring">We're Hiring</div>
+                            <h3 class="concept-title">Junior <span>ASP.NET</span> Core Developer</h3>
+                        </div>
+                        <p class="concept-desc">
+                            Cùng GOTRUST xây dựng hệ thống Backend sạch, nhanh và mở rộng...
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLORS SECTION -->
+            <section id="colors" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#02</span> Colors & Gradients</h2>
+                    <span class="section-badge">Variables</span>
+                </div>
+                
+                <div class="color-palette">
+                    <!-- Base Bg -->
+                    <div class="color-card" onclick="copyColor('#06121e', '--color-bg-base')" role="button" aria-label="Copy Base Background Color">
+                        <div class="color-preview" style="background-color: #06121e;">
+                            <span class="copy-indicator">Nhấn để copy</span>
+                        </div>
+                        <div class="color-info">
+                            <div class="color-name">Base Background</div>
+                            <div class="color-hex">#06121e <span>📋</span></div>
+                            <div class="color-variable">--color-bg-base</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Darker Bg -->
+                    <div class="color-card" onclick="copyColor('#040d17', '--color-bg-darker')" role="button" aria-label="Copy Darker Background Color">
+                        <div class="color-preview" style="background-color: #040d17;">
+                            <span class="copy-indicator">Nhấn để copy</span>
+                        </div>
+                        <div class="color-info">
+                            <div class="color-name">Darker Background</div>
+                            <div class="color-hex">#040d17 <span>📋</span></div>
+                            <div class="color-variable">--color-bg-darker</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Panel Bg -->
+                    <div class="color-card" onclick="copyColor('rgba(10, 22, 38, 0.7)', '--color-panel-bg')" role="button" aria-label="Copy Panel Background Color">
+                        <div class="color-preview" style="background-color: rgba(10, 22, 38, 0.7); backdrop-filter: blur(8px);">
+                            <span class="copy-indicator">Nhấn để copy</span>
+                        </div>
+                        <div class="color-info">
+                            <div class="color-name">Panel Glass BG</div>
+                            <div class="color-hex">rgba(10,22,38,0.7) <span>📋</span></div>
+                            <div class="color-variable">--color-panel-bg</div>
+                        </div>
+                    </div>
+
+                    <!-- Gotrust Cyan -->
+                    <div class="color-card" onclick="copyColor('#00f0ff', '--color-cyan')" role="button" aria-label="Copy Brand Cyan Color">
+                        <div class="color-preview" style="background-color: #00f0ff; box-shadow: inset 0 0 20px rgba(0,0,0,0.1);">
+                            <span class="copy-indicator">Nhấn để copy</span>
+                        </div>
+                        <div class="color-info">
+                            <div class="color-name">Brand Cyan (Accent)</div>
+                            <div class="color-hex">#00f0ff <span>📋</span></div>
+                            <div class="color-variable">--color-cyan</div>
+                        </div>
+                    </div>
+
+                    <!-- Mint Teal -->
+                    <div class="color-card" onclick="copyColor('#10b981', '--color-teal')" role="button" aria-label="Copy Mint Teal Color">
+                        <div class="color-preview" style="background-color: #10b981;">
+                            <span class="copy-indicator">Nhấn để copy</span>
+                        </div>
+                        <div class="color-info">
+                            <div class="color-name">Mint Teal (Hiring)</div>
+                            <div class="color-hex">#10b981 <span>📋</span></div>
+                            <div class="color-variable">--color-teal</div>
+                        </div>
+                    </div>
+
+                    <!-- Text Primary -->
+                    <div class="color-card" onclick="copyColor('#ffffff', '--color-text-primary')" role="button" aria-label="Copy Text Primary Color">
+                        <div class="color-preview" style="background-color: #ffffff;">
+                            <span class="copy-indicator">Nhấn để copy</span>
+                        </div>
+                        <div class="color-info">
+                            <div class="color-name">Text Primary</div>
+                            <div class="color-hex">#ffffff <span>📋</span></div>
+                            <div class="color-variable">--color-text-primary</div>
+                        </div>
+                    </div>
+
+                    <!-- Text Secondary -->
+                    <div class="color-card" onclick="copyColor('#94a3b8', '--color-text-secondary')" role="button" aria-label="Copy Text Secondary Color">
+                        <div class="color-preview" style="background-color: #94a3b8;">
+                            <span class="copy-indicator">Nhấn để copy</span>
+                        </div>
+                        <div class="color-info">
+                            <div class="color-name">Text Secondary</div>
+                            <div class="color-hex">#94a3b8 <span>📋</span></div>
+                            <div class="color-variable">--color-text-secondary</div>
+                        </div>
+                    </div>
+
+                    <!-- Border color -->
+                    <div class="color-card" onclick="copyColor('rgba(73, 227, 255, 0.15)', '--color-panel-border')" role="button" aria-label="Copy Border Color">
+                        <div class="color-preview" style="background-color: rgba(73, 227, 255, 0.15);">
+                            <span class="copy-indicator">Nhấn để copy</span>
+                        </div>
+                        <div class="color-info">
+                            <div class="color-name">Panel Border</div>
+                            <div class="color-hex">rgba(73,227,255,0.15) <span>📋</span></div>
+                            <div class="color-variable">--color-panel-border</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BACKGROUND SECTION -->
+            <section id="background" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#03</span> Background & Grid Overlay</h2>
+                    <span class="section-badge">Effects</span>
+                </div>
+                
+                <div class="bg-demo-box">
+                    <div class="bg-control-panel">
+                        <p>Hệ thống background sử dụng mạng lưới (Grid Overlay) kết hợp với các đốm sáng mờ ảo (Radial Ambient Glow) để tạo chiều sâu lập trình. Sử dụng bảng điều khiển bên dưới để xem sự thay đổi hiệu ứng trên trang này.</p>
+                        
+                        <button class="bg-toggle-btn active" id="toggle-grid" aria-pressed="true">
+                            <div>
+                                <strong style="display:block; margin-bottom: 2px;">Mạng lưới Grid Overlay</strong>
+                                <span style="font-size:12px; color: var(--color-text-secondary)">linear-gradient cyan (opacity 3%)</span>
+                            </div>
+                            <div class="toggle-switch"><div class="toggle-knob"></div></div>
+                        </button>
+                        
+                        <button class="bg-toggle-btn active" id="toggle-glow" aria-pressed="true">
+                            <div>
+                                <strong style="display:block; margin-bottom: 2px;">Ánh sáng Ambient Glow</strong>
+                                <span style="font-size:12px; color: var(--color-text-secondary)">radial-gradients top-right & bottom-left</span>
+                            </div>
+                            <div class="toggle-switch"><div class="toggle-knob"></div></div>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-code-container">
+                        <div class="code-header">
+                            <span>CSS IMPLEMENTATION</span>
+                            <button class="btn-copy-code" onclick="copyToClipboard('grid-css-code', 'Mã CSS Background')">Copy Code</button>
+                        </div>
+                        <div class="code-box">
+                            <pre id="grid-css-code">body {
+  background-color: #06121e;
+  position: relative;
+}
+
+/* Mạng lưới kỹ thuật số */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: center;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* Đốm sáng radial góc phải */
+body::after {
+  content: '';
+  position: fixed;
+  top: -10%;
+  right: -10%;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(
+    circle, 
+    rgba(0, 240, 255, 0.08) 0%, 
+    rgba(16, 185, 129, 0.02) 50%, 
+    transparent 70%
+  );
+  filter: blur(80px);
+  z-index: -1;
+  pointer-events: none;
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FONTS SECTION -->
+            <section id="fonts" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#04</span> Fonts & Typography</h2>
+                    <span class="section-badge">Typologies</span>
+                </div>
+                
+                <div class="font-showcase">
+                    <div class="font-meta-grid">
+                        <div class="font-meta-card">
+                            <div class="font-family-title">Display Font (Tiêu đề)</div>
+                            <div class="font-family-sample" style="font-family: var(--font-display);">Plus Jakarta Sans</div>
+                            <div class="font-family-desc">Sử dụng cho các tiêu đề lớn, bảng biểu quan trọng để tạo cảm giác trẻ trung, năng động và cứng cáp.</div>
+                        </div>
+                        <div class="font-meta-card">
+                            <div class="font-family-title">Body Font (Nội dung)</div>
+                            <div class="font-family-sample" style="font-family: var(--font-primary);">Inter</div>
+                            <div class="font-family-desc">Sử dụng cho các văn bản nội dung, đoạn mô tả hoặc text phụ trợ. Đảm bảo độ rõ nét tối đa trên màn hình tối (highly readable).</div>
+                        </div>
+                    </div>
+                    
+                    <div class="typography-hierarchy">
+                        <div class="typo-row">
+                            <div class="typo-label">Large Title (H1)</div>
+                            <div class="typo-preview-h1">Junior <span>ASP.NET</span> Core Backend Developer</div>
+                        </div>
+                        <div class="typo-row">
+                            <div class="typo-label">Section Title (H2)</div>
+                            <div class="typo-preview-h2">Role Snapshot</div>
+                        </div>
+                        <div class="typo-row">
+                            <div class="typo-label">Accent Label</div>
+                            <div class="typo-preview-label">We're Hiring</div>
+                        </div>
+                        <div class="typo-row">
+                            <div class="typo-label">Body Text (P)</div>
+                            <div class="typo-preview-body">Cùng GOTRUST xây dựng các hệ thống Backend sạch, nhanh và có khả năng mở rộng cho các nền tảng thanh toán, y tế số và giáo dục chất lượng cao tại Việt Nam.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SPACING SECTION -->
+            <section id="spacing" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#05</span> Spacing (Margin & Padding)</h2>
+                    <span class="section-badge">Layout</span>
+                </div>
+                
+                <div class="spacing-scale">
+                    <p style="color: var(--color-text-secondary); margin-bottom: var(--space-md);">Gotrust áp dụng hệ thống Grid Spacing bội số của 4px (4px grid) để tạo sự thống nhất tuyệt đối về khoảng cách giữa các phần tử.</p>
+                    
+                    <!-- 4px -->
+                    <div class="spacing-row">
+                        <div class="spacing-name">--space-2xs</div>
+                        <div class="spacing-value">4px</div>
+                        <div class="spacing-bar-container">
+                            <div class="spacing-bar" style="width: 4px;" title="4px"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 8px -->
+                    <div class="spacing-row">
+                        <div class="spacing-name">--space-xs</div>
+                        <div class="spacing-value">8px</div>
+                        <div class="spacing-bar-container">
+                            <div class="spacing-bar" style="width: 8px;" title="8px"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 12px -->
+                    <div class="spacing-row">
+                        <div class="spacing-name">--space-sm</div>
+                        <div class="spacing-value">12px</div>
+                        <div class="spacing-bar-container">
+                            <div class="spacing-bar" style="width: 12px;" title="12px"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 16px -->
+                    <div class="spacing-row">
+                        <div class="spacing-name">--space-md</div>
+                        <div class="spacing-value">16px</div>
+                        <div class="spacing-bar-container">
+                            <div class="spacing-bar" style="width: 16px;" title="16px"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 20px -->
+                    <div class="spacing-row">
+                        <div class="spacing-name">--space-lg</div>
+                        <div class="spacing-value">20px</div>
+                        <div class="spacing-bar-container">
+                            <div class="spacing-bar" style="width: 20px;" title="20px"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 24px -->
+                    <div class="spacing-row">
+                        <div class="spacing-name">--space-xl</div>
+                        <div class="spacing-value">24px</div>
+                        <div class="spacing-bar-container">
+                            <div class="spacing-bar" style="width: 24px;" title="24px"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 32px -->
+                    <div class="spacing-row">
+                        <div class="spacing-name">--space-2xl</div>
+                        <div class="spacing-value">32px</div>
+                        <div class="spacing-bar-container">
+                            <div class="spacing-bar" style="width: 32px;" title="32px"></div>
+                        </div>
+                    </div>
+
+                    <!-- 48px -->
+                    <div class="spacing-row">
+                        <div class="spacing-name">--space-3xl</div>
+                        <div class="spacing-value">48px</div>
+                        <div class="spacing-bar-container">
+                            <div class="spacing-bar" style="width: 48px;" title="48px"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BUTTONS SECTION -->
+            <section id="buttons" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#06</span> Buttons & Interactive Elements</h2>
+                    <span class="section-badge">Buttons</span>
+                </div>
+                
+                <div class="buttons-grid">
+                    <div class="buttons-showcase">
+                        <div class="button-row">
+                            <div class="button-label">Default</div>
+                            <button class="btn-gotrust">Thông tin tuyển dụng</button>
+                        </div>
+                        <div class="button-row">
+                            <div class="button-label">Hover State</div>
+                            <!-- Mocking hover style via special inline CSS for demo -->
+                            <button class="btn-gotrust" style="border-color: var(--color-cyan); box-shadow: 0 0 15px rgba(0, 240, 255, 0.25), inset 0 0 10px rgba(0, 240, 255, 0.1); color: var(--color-cyan);">Thông tin tuyển dụng</button>
+                        </div>
+                        <div class="button-row">
+                            <div class="button-label">Disabled</div>
+                            <button class="btn-gotrust" disabled>Thông tin tuyển dụng</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-code-container">
+                        <div class="code-header">
+                            <span>CSS BUTTON STYLING</span>
+                            <button class="btn-copy-code" onclick="copyToClipboard('button-css-code', 'Mã CSS Button')">Copy Code</button>
+                        </div>
+                        <div class="code-box">
+                            <pre id="button-css-code">.btn-gotrust {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 9999px; /* Pill */
+  padding: 12px 24px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-gotrust:hover {
+  border-color: #00f0ff;
+  box-shadow: 
+    0 0 15px rgba(0, 240, 255, 0.25), 
+    inset 0 0 10px rgba(0, 240, 255, 0.1);
+  color: #00f0ff;
+  transform: translateY(-1px);
+}
+
+.btn-gotrust:active {
+  transform: translateY(1px);
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAGS SECTION -->
+            <section id="tags" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#07</span> Tag Badges</h2>
+                    <span class="section-badge">Metadata</span>
+                </div>
+                
+                <div class="tags-showcase-container">
+                    <div class="tags-group">
+                        <div class="tags-group-title">Metadata Pills (Outline)</div>
+                        <div class="tags-flex">
+                            <span class="tag-outline">Full-time</span>
+                            <span class="tag-outline">01+ năm kinh nghiệm</span>
+                            <span class="tag-outline">TP. Hồ Chí Minh</span>
+                            <span class="tag-outline">C# / .NET / ASP.NET Core</span>
+                        </div>
+                        <p style="font-size: 12px; color: var(--color-text-secondary)">Dùng làm nhãn thông tin chung, có viền mỏng và nền trong suốt.</p>
+                    </div>
+                    
+                    <div class="tags-group">
+                        <div class="tags-group-title">Tech Stack Pills (Solid Accent)</div>
+                        <div class="tags-flex">
+                            <span class="tag-solid">C#</span>
+                            <span class="tag-solid">ASP.NET Core</span>
+                            <span class="tag-solid">EF Core</span>
+                            <span class="tag-solid">RESTful API</span>
+                            <span class="tag-solid">SQL</span>
+                            <span class="tag-solid">Docker</span>
+                            <span class="tag-solid">CI/CD</span>
+                        </div>
+                        <p style="font-size: 12px; color: var(--color-text-secondary)">Dùng để hiển thị các công nghệ trọng tâm, nền bán trong suốt có ánh xanh nổi bật.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANELS SECTION -->
+            <section id="panels" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#08</span> Panels & Container Cards</h2>
+                    <span class="section-badge">Layout Container</span>
+                </div>
+                
+                <div class="panels-grid">
+                    <!-- Panel Replica -->
+                    <div class="panel-replica" aria-label="Gotrust Role Snapshot Preview">
+                        <h3 class="panel-title">Role Snapshot</h3>
+                        
+                        <div class="snapshot-list">
+                            <!-- Item 01 -->
+                            <div class="snapshot-item">
+                                <div class="snapshot-num">01</div>
+                                <div class="snapshot-content">
+                                    <span class="snapshot-label">Công ty</span>
+                                    <span class="snapshot-value">CÔNG TY CỔ PHẦN DỊCH VỤ & GIẢI PHÁP CÔNG NGHỆ GOTRUST</span>
+                                </div>
+                            </div>
+                            
+                            <div class="snapshot-divider"></div>
+                            
+                            <!-- Item 02 -->
+                            <div class="snapshot-item">
+                                <div class="snapshot-num">02</div>
+                                <div class="snapshot-content">
+                                    <span class="snapshot-label">Vị trí</span>
+                                    <span class="snapshot-value">Lập trình viên Junior ASP.NET Core</span>
+                                </div>
+                            </div>
+                            
+                            <div class="snapshot-divider"></div>
+                            
+                            <!-- Item 03 -->
+                            <div class="snapshot-item">
+                                <div class="snapshot-num">03</div>
+                                <div class="snapshot-content">
+                                    <span class="snapshot-label">Hình thức</span>
+                                    <span class="snapshot-value">Toàn thời gian, tại văn phòng</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="panel-tech-title">Tech Stack chính</div>
+                            <div class="panel-tech-tags">
+                                <span class="tag-solid">C#</span>
+                                <span class="tag-solid">ASP.NET Core</span>
+                                <span class="tag-solid">SQL</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-code-container">
+                        <div class="code-header">
+                            <span>CSS GLASS PANELS</span>
+                            <button class="btn-copy-code" onclick="copyToClipboard('panel-css-code', 'Mã CSS Panel')">Copy Code</button>
+                        </div>
+                        <div class="code-box">
+                            <pre id="panel-css-code">.card-glass {
+  background: rgba(10, 22, 38, 0.7);
+  
+  /* Hiệu ứng kính Blur */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  
+  /* Viền xanh phát sáng nhẹ */
+  border: 1px solid rgba(73, 227, 255, 0.15);
+  border-radius: 24px;
+  
+  /* Shadow sâu thẳm */
+  box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(0, 240, 255, 0.02);
+  
+  padding: 24px;
+  transition: all 0.3s ease;
+}
+
+.card-glass:hover {
+  border-color: rgba(0, 240, 255, 0.25);
+  box-shadow: 
+    0 8px 32px 0 rgba(0, 0, 0, 0.6), 
+    0 0 30px rgba(0, 240, 255, 0.05);
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-notification" class="toast" role="alert" aria-live="assertive">
+        <span class="toast-icon">✓</span>
+        <span id="toast-message">Đã sao chép thành công!</span>
+    </div>
+
+    <script>
+        // Copy color hex to clipboard
+        function copyColor(value, tokenName) {
+            navigator.clipboard.writeText(value).then(() => {
+                showToast(`Đã copy giá trị màu ${value} (${tokenName}) vào Clipboard!`);
+            }).catch(err => {
+                console.error('Lỗi khi sao chép màu: ', err);
+            });
+        }
+
+        // Copy raw text block to clipboard
+        function copyToClipboard(elementId, label) {
+            const codeText = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                showToast(`Đã copy ${label} vào Clipboard!`);
+            }).catch(err => {
+                console.error('Lỗi khi sao chép mã code: ', err);
+            });
+        }
+
+        // Show toast modal helper
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Background Effects Live Toggles
+        const gridToggleBtn = document.getElementById('toggle-grid');
+        const glowToggleBtn = document.getElementById('toggle-glow');
+
+        gridToggleBtn.addEventListener('click', () => {
+            const isActive = gridToggleBtn.classList.toggle('active');
+            gridToggleBtn.setAttribute('aria-pressed', isActive);
+            
+            // Adjust the actual style overlay on the document body
+            if (isActive) {
+                document.body.style.setProperty('--grid-line-color', 'rgba(0, 240, 255, 0.03)');
+            } else {
+                document.body.style.setProperty('--grid-line-color', 'transparent');
+            }
+        });
+
+        glowToggleBtn.addEventListener('click', () => {
+            const isActive = glowToggleBtn.classList.toggle('active');
+            glowToggleBtn.setAttribute('aria-pressed', isActive);
+            
+            // Adjust styling of glow elements (represented by pseudo classes, we toggle via custom class or style override)
+            if (isActive) {
+                document.documentElement.style.setProperty('--color-cyan-glow', 'rgba(0, 240, 255, 0.4)');
+                // Re-enable glows
+                const sheet = document.createElement('style');
+                sheet.id = 'glow-styles';
+                sheet.innerHTML = `
+                    body::after { opacity: 1 !important; }
+                    .ambient-glow-2 { opacity: 1 !important; }
+                `;
+                document.head.appendChild(sheet);
+            } else {
+                document.documentElement.style.setProperty('--color-cyan-glow', 'transparent');
+                // Disable glows
+                const existingSheet = document.getElementById('glow-styles');
+                if (existingSheet) existingSheet.remove();
+                
+                const sheet = document.createElement('style');
+                sheet.id = 'glow-styles';
+                sheet.innerHTML = `
+                    body::after { opacity: 0 !important; }
+                    .ambient-glow-2 { opacity: 0 !important; }
+                `;
+                document.head.appendChild(sheet);
+            }
+        });
+
+        // Intersection Observer to highlight active sidebar nav on scroll
+        const sections = document.querySelectorAll('section[id]');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '-30% 0px -60% 0px', // Trigger when section is in the middle of viewport
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    
+                    // Remove active from all nav items
+                    navItems.forEach(item => item.classList.remove('active'));
+                    
+                    // Add active to matching item
+                    const activeNav = document.getElementById(`nav-${id}`);
+                    if (activeNav) {
+                        activeNav.classList.add('active');
+                    }
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+    </script>
+</body>
+</html>

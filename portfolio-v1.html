@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nguyễn Hữu An - .NET Developer Portfolio</title>
+    <meta name="description"
+        content="Portfolio cá nhân của Nguyễn Hữu An, chuyên lập trình viên .NET. Chuyên ngành Công nghệ phần mềm HUFLIT.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ==========================================
+           DESIGN TOKENS (CSS VARIABLES)
+           ========================================== */
+        :root {
+            /* Colors */
+            --color-bg-base: #06121e;
+            --color-bg-darker: #040d17;
+            --color-panel-bg: rgba(10, 22, 38, 0.7);
+            --color-panel-border: rgba(73, 227, 255, 0.15);
+            --color-panel-border-glow: rgba(73, 227, 255, 0.3);
+
+            --color-cyan: #00f0ff;
+            --color-cyan-glow: rgba(0, 240, 255, 0.4);
+            --color-cyan-muted: rgba(0, 240, 255, 0.12);
+            --color-cyan-hover: #49e3ff;
+
+            --color-teal: #10b981;
+            --color-teal-glow: rgba(16, 185, 129, 0.3);
+            --color-teal-muted: rgba(16, 185, 129, 0.1);
+
+            --color-text-primary: #ffffff;
+            --color-text-secondary: #94a3b8;
+            --color-text-muted: #4e6178;
+
+            /* Typography */
+            --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-display: 'Plus Jakarta Sans', var(--font-primary);
+
+            /* Spacing (4px grid) */
+            --space-2xs: 4px;
+            --space-xs: 8px;
+            --space-sm: 12px;
+            --space-md: 16px;
+            --space-lg: 20px;
+            --space-xl: 24px;
+            --space-2xl: 32px;
+            --space-3xl: 48px;
+            --space-4xl: 64px;
+
+            /* Borders & Shadows */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-pill: 9999px;
+
+            --shadow-glow-cyan: 0 0 20px rgba(0, 240, 255, 0.15);
+            --shadow-glow-teal: 0 0 15px rgba(16, 185, 129, 0.1);
+            --shadow-panel: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+
+            /* Grid overlay config */
+            --grid-line-color: rgba(0, 240, 255, 0.03);
+            --grid-size: 24px;
+        }
+
+        /* Base Reset & Styling */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--color-bg-base);
+            color: var(--color-text-primary);
+            font-family: var(--font-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(var(--grid-line-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line-color) 1px, transparent 1px);
+            background-size: var(--grid-size) var(--grid-size);
+            background-position: center center;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Glowing blob background */
+        body::after {
+            content: '';
+            position: fixed;
+            top: -10%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, rgba(16, 185, 129, 0.02) 50%, transparent 70%);
+            filter: blur(80px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            bottom: -20%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.04) 0%, transparent 60%);
+            filter: blur(100px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Layout Container */
+        .app-container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-3xl) 80px;
+            gap: var(--space-xl);
+            margin-top: 80px;
+            /* spacing for fixed header */
+        }
+
+        /* Sidebar Panel (Sticky) */
+        .sidebar {
+            width: 256px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 100px;
+            transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            align-self: flex-start;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        body.header-hidden .sidebar {
+            top: 24px;
+        }
+
+        .sidebar-profile {
+            background: var(--color-panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--color-panel-border);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-panel);
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            text-align: left;
+        }
+
+        .avatar-glow-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: var(--space-md);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar-glow-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 115%;
+            height: 115%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.25) 0%, rgba(16, 185, 129, 0.08) 45%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(18px);
+            z-index: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .avatar-glow-wrapper:hover::before {
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.4) 0%, rgba(16, 185, 129, 0.15) 45%, transparent 70%);
+            filter: blur(22px);
+            transform: translate(-50%, -50%) scale(1.08);
+        }
+
+        .profile-avatar-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            border: 2px solid var(--color-cyan);
+            box-shadow: 0 0 15px var(--color-cyan-glow);
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .profile-avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 25px var(--color-cyan);
+        }
+
+        .avatar-status-dot {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 14px;
+            height: 14px;
+            background-color: var(--color-teal);
+            border-radius: 50%;
+            border: 2.5px solid #0a1626;
+            box-shadow: 0 0 8px var(--color-teal-glow);
+            z-index: 5;
+        }
+
+        .profile-name {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--color-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .profile-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-teal);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: var(--space-2xs);
+        }
+
+        .profile-bio {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+            margin-top: var(--space-sm);
+        }
+
+        .profile-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            margin: var(--space-lg) 0;
+        }
+
+        /* Personal Info & Contact Snapshot */
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: var(--space-md);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: var(--space-xs);
+        }
+
+        .snapshot-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .snapshot-item {
+            display: flex;
+            gap: var(--space-sm);
+            align-items: center;
+        }
+
+        .snapshot-num {
+            font-size: 12px;
+            color: var(--color-cyan);
+            background: var(--color-cyan-muted);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-glow-cyan);
+        }
+
+        .snapshot-num svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .snapshot-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            overflow: hidden;
+        }
+
+        .snapshot-label {
+            font-size: 8px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .snapshot-value {
+            font-size: 12px;
+            color: var(--color-text-primary);
+            font-weight: 500;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .snapshot-value a {
+            color: var(--color-text-primary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .snapshot-value a:hover {
+            color: var(--color-cyan);
+        }
+
+        .snapshot-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* Header Navigation Menu */
+        .header-nav {
+            background: var(--color-panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--color-panel-border);
+            border-radius: var(--radius-pill);
+            padding: var(--space-xs) var(--space-2xl);
+            box-shadow: var(--shadow-panel);
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translate(calc(-50% - var(--scrollbar-width, 0px) / 2), 0);
+            width: calc(100% - 160px - var(--scrollbar-width, 0px));
+            max-width: 1240px;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .header-nav:hover {
+            border-color: rgba(0, 240, 255, 0.25);
+            box-shadow: var(--shadow-panel), 0 0 30px rgba(0, 240, 255, 0.03);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+        }
+
+        .brand-logo-text {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            background: linear-gradient(135deg, #ffffff 0%, var(--color-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .brand-logo-text:hover {
+            text-shadow: 0 0 10px var(--color-cyan-glow);
+        }
+
+        .nav-list-horizontal {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .nav-list-horizontal .nav-item {
+            position: relative;
+        }
+
+        .nav-list-horizontal .nav-item a {
+            display: flex;
+            align-items: center;
+            padding: var(--space-xs) var(--space-md);
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+            border-radius: var(--radius-pill);
+        }
+
+        .nav-list-horizontal .nav-item a:hover {
+            color: var(--color-cyan);
+            text-shadow: 0 0 10px var(--color-cyan-glow), 0 0 20px var(--color-cyan);
+            background: transparent;
+        }
+
+        .nav-list-horizontal .nav-item.active a {
+            color: var(--color-cyan);
+            text-shadow: 0 0 12px var(--color-cyan-glow), 0 0 25px var(--color-cyan);
+            background: transparent;
+        }
+
+        /* 2-Mode Side Navigation Menu (replaces Bookmark Panel) */
+        .nav-menu-panel {
+            position: fixed;
+            top: 128px;
+            right: 16px;
+            background: rgba(10, 22, 38, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--color-panel-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-panel);
+            z-index: 998;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: visible;
+        }
+
+        .nav-menu-panel.collapsed {
+            width: 64px;
+        }
+
+        .nav-menu-panel.expanded,
+        .nav-menu-panel.collapsed:hover {
+            width: 260px;
+        }
+
+        .menu-panel-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: var(--space-sm) 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-menu-panel.expanded .menu-panel-header,
+        .nav-menu-panel.collapsed:hover .menu-panel-header {
+            justify-content: space-between;
+            padding-left: var(--space-md);
+            padding-right: var(--space-md);
+        }
+
+        .menu-title-text {
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--color-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            transition: opacity 0.2s ease, width 0.3s ease;
+        }
+
+        .nav-menu-panel.expanded .menu-title-text,
+        .nav-menu-panel.collapsed:hover .menu-title-text {
+            opacity: 1;
+            width: auto;
+        }
+
+        .menu-expand-btn {
+            background: transparent;
+            border: none;
+            color: var(--color-cyan);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .menu-expand-btn:hover {
+            background: var(--color-cyan-muted);
+        }
+
+        .nav-menu-panel.expanded .menu-expand-btn svg,
+        .nav-menu-panel.collapsed:hover .menu-expand-btn svg {
+            transform: rotate(90deg);
+        }
+
+        .menu-panel-nav {
+            padding: var(--space-md) 0;
+        }
+
+        .panel-nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .panel-nav-item {
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .panel-nav-item:last-child {
+            border-bottom: none;
+        }
+
+        .panel-sub-nav-item {
+            position: relative;
+        }
+
+        .panel-nav-item a,
+        .panel-sub-nav-item a {
+            display: flex;
+            align-items: center;
+            color: #ffffff;
+            text-decoration: none;
+            height: 40px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            transition: all 0.3s ease;
+            padding-left: var(--space-md);
+            padding-right: var(--space-md);
+            border-left: 4px solid transparent;
+        }
+
+        .nav-menu-panel.collapsed:not(:hover) .panel-nav-item a,
+        .nav-menu-panel.collapsed:not(:hover) .panel-sub-nav-item a {
+            justify-content: center;
+            padding-left: var(--space-md);
+        }
+
+        .nav-icon {
+            font-family: var(--font-primary);
+            font-size: 13px;
+            font-weight: 700;
+            color: inherit;
+            background: transparent;
+            border: none;
+            width: 32px;
+            height: auto;
+            border-radius: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-text {
+            font-size: 13px;
+            font-weight: 600;
+            margin-left: 0;
+            white-space: nowrap;
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            transition: opacity 0.2s ease, width 0.3s ease, margin-left 0.3s ease;
+            color: #ffffff;
+        }
+
+        .nav-menu-panel.expanded .nav-text,
+        .nav-menu-panel.collapsed:hover .nav-text {
+            opacity: 1;
+            width: auto;
+            margin-left: var(--space-sm);
+        }
+
+        .panel-nav-item a:hover {
+            color: var(--color-cyan);
+            background: transparent;
+            border-left-color: rgba(0, 240, 255, 0.5);
+        }
+
+        .panel-sub-nav-item a:hover {
+            color: var(--color-teal);
+            background: transparent;
+            border-left-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .panel-nav-item a:hover .nav-text {
+            color: var(--color-cyan);
+        }
+
+        .panel-sub-nav-item a:hover .nav-text {
+            color: var(--color-teal);
+        }
+
+        .panel-nav-item.active>a {
+            color: var(--color-cyan);
+            background: transparent;
+            border-left: 4px solid var(--color-cyan);
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .panel-sub-nav-item.active>a {
+            color: var(--color-teal);
+            background: transparent;
+            border-left: 4px solid var(--color-teal);
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .panel-nav-item.active>a .nav-text {
+            color: var(--color-cyan);
+        }
+
+        .panel-sub-nav-item.active>a .nav-text {
+            color: var(--color-teal);
+        }
+
+        /* Sub Navigation in Panel */
+        .panel-sub-nav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2xs);
+            margin-top: var(--space-2xs);
+            padding-left: 0;
+            transition: padding-left 0.3s ease;
+        }
+
+        .nav-menu-panel.expanded .panel-sub-nav,
+        .nav-menu-panel.collapsed:hover .panel-sub-nav {
+            padding-left: var(--space-xl);
+        }
+
+        .panel-sub-nav-item .nav-icon {
+            font-size: 11px;
+            width: 32px;
+            height: auto;
+            color: inherit;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+        }
+
+        /* Footer Panel CSS */
+        .footer-panel {
+            text-align: center;
+            padding: var(--space-xl) var(--space-2xl) !important;
+            width: calc(100% - 160px);
+            max-width: 1240px;
+            margin: var(--space-4xl) auto var(--space-xl) auto !important;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+            gap: var(--space-xl);
+            text-align: left;
+            margin-bottom: var(--space-lg);
+        }
+
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, var(--color-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: var(--space-xs);
+        }
+
+        .footer-desc {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+        }
+
+        .footer-links-title {
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-teal);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: var(--space-md);
+        }
+
+        .footer-links-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2xs);
+        }
+
+        .footer-links-list a {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links-list a:hover {
+            color: var(--color-cyan);
+        }
+
+        .footer-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            margin: var(--space-md) 0;
+        }
+
+        .footer-text {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .footer-subtext {
+            font-size: 11px;
+            color: var(--color-text-muted);
+            margin-top: var(--space-2xs);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4xl);
+        }
+
+        /* Section Layout */
+        .section-card {
+            background: var(--color-panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--color-panel-border);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2xl);
+            box-shadow: var(--shadow-panel);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--color-panel-border-glow), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .section-card:hover {
+            border-color: rgba(0, 240, 255, 0.25);
+            box-shadow: var(--shadow-panel), 0 0 30px rgba(0, 240, 255, 0.03);
+        }
+
+        .section-card:hover::before {
+            opacity: 1;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-xl);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: var(--space-md);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .section-title span {
+            color: var(--color-cyan);
+            text-shadow: 0 0 10px var(--color-cyan-glow);
+        }
+
+        .section-badge {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: var(--color-cyan-muted);
+            color: var(--color-cyan);
+            padding: var(--space-2xs) var(--space-sm);
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+        }
+
+        /* 1. Introduction CSS */
+        .intro-text {
+            color: var(--color-text-secondary);
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: var(--space-xl);
+        }
+
+        .subsection-title {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-md);
+            letter-spacing: 0.5px;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--space-md);
+        }
+
+        .tech-group-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            transition: all 0.2s ease;
+        }
+
+        .tech-group-card:hover {
+            border-color: rgba(0, 240, 255, 0.15);
+            background: rgba(255, 255, 255, 0.02);
+            transform: translateY(-2px);
+        }
+
+        .tech-group-title {
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-cyan);
+            margin-bottom: var(--space-sm);
+            letter-spacing: 0.5px;
+            border-left: 2px solid var(--color-cyan);
+            padding-left: var(--space-xs);
+            text-transform: uppercase;
+        }
+
+        .tags-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+        }
+
+        /* Solid Tag Style */
+        .tag-solid {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-cyan);
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            padding: 4px 10px;
+            border-radius: var(--radius-md);
+            letter-spacing: 0.2px;
+            transition: all 0.2s ease;
+        }
+
+        .tag-solid:hover {
+            background: rgba(0, 240, 255, 0.15);
+            border-color: rgba(0, 240, 255, 0.35);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.08);
+        }
+
+        /* Outline Tag Style */
+        .tag-outline {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+        }
+
+        /* 2. Education CSS */
+        .edu-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+
+        .edu-header {
+            display: flex;
+            gap: var(--space-md);
+            align-items: flex-start;
+            margin-bottom: var(--space-lg);
+        }
+
+        .edu-logo-wrapper {
+            background: var(--color-cyan-muted);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--color-cyan);
+            box-shadow: var(--shadow-glow-cyan);
+        }
+
+        .edu-logo-wrapper svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        .edu-info-box {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2xs);
+        }
+
+        .edu-school {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .edu-degree {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .edu-meta {
+            display: flex;
+            gap: var(--space-xs);
+            margin-top: var(--space-2xs);
+            flex-wrap: wrap;
+        }
+
+        .edu-awards-section {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: var(--space-lg);
+            margin-top: var(--space-md);
+        }
+
+        .awards-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-md);
+            margin-top: var(--space-sm);
+        }
+
+        .awards-list li {
+            position: relative;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-sm);
+            padding: var(--space-sm) var(--space-md);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            transition: all 0.2s ease;
+        }
+
+        .awards-list li:hover {
+            border-color: rgba(16, 185, 129, 0.15);
+            background: rgba(16, 185, 129, 0.02);
+            transform: translateX(2px);
+        }
+
+        .award-year {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-teal);
+            background: var(--color-teal-muted);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .award-name {
+            font-size: 13px;
+            color: var(--color-text-primary);
+            font-weight: 500;
+        }
+
+        /* Slideshow CSS */
+        .slider-container {
+            margin-top: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .slider-wrapper {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--color-panel-border);
+            box-shadow: var(--shadow-panel);
+        }
+
+        .slider-slides {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-bg-darker);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .slide:hover img {
+            transform: scale(1.02);
+        }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: var(--space-md) var(--space-xl);
+            background: linear-gradient(to top, rgba(4, 13, 23, 0.95), rgba(4, 13, 23, 0));
+            color: var(--color-text-primary);
+            font-size: 13px;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(4, 13, 23, 0.7);
+            border: 1px solid var(--color-panel-border);
+            color: var(--color-text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 10;
+            backdrop-filter: blur(4px);
+            outline: none;
+        }
+
+        .slider-btn:hover {
+            background: var(--color-cyan-muted);
+            border-color: var(--color-cyan);
+            color: var(--color-cyan);
+            box-shadow: 0 0 10px var(--color-cyan-glow);
+        }
+
+        .prev-btn {
+            left: var(--space-md);
+        }
+
+        .next-btn {
+            right: var(--space-md);
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: var(--space-xs);
+            z-index: 10;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dot.active {
+            background: var(--color-cyan);
+            box-shadow: 0 0 8px var(--color-cyan);
+            width: 20px;
+            border-radius: var(--radius-pill);
+        }
+
+        /* 3. Work Experience CSS */
+        .timeline {
+            position: relative;
+            border-left: 2px solid rgba(0, 240, 255, 0.15);
+            margin-left: 10px;
+            padding-left: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xl);
+        }
+
+        .timeline-item {
+            position: relative;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: calc(-1 * var(--space-xl) - 7px);
+            top: 6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--color-cyan);
+            border: 2px solid var(--color-bg-base);
+            box-shadow: 0 0 8px var(--color-cyan);
+            transition: transform 0.2s ease;
+        }
+
+        .timeline-item:hover .timeline-dot {
+            transform: scale(1.3);
+        }
+
+        .timeline-header {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: var(--space-sm);
+        }
+
+        .timeline-time {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-teal);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .timeline-title {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .timeline-company {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-cyan);
+        }
+
+        .timeline-bullets {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+            padding-left: 0;
+        }
+
+        .timeline-bullets li {
+            position: relative;
+            padding-left: var(--space-lg);
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        .timeline-bullets li::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: var(--color-cyan);
+            font-weight: 700;
+        }
+
+        /* 4. Highlighted Projects CSS */
+        .projects-overview-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .overview-card {
+            background: rgba(10, 22, 38, 0.4);
+            border: 1px solid var(--color-panel-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .overview-card:hover {
+            border-color: rgba(0, 240, 255, 0.25);
+            background: rgba(0, 240, 255, 0.02);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 240, 255, 0.02);
+        }
+
+        .overview-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .overview-num {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--color-teal);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .overview-tech {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+            font-weight: 500;
+        }
+
+        .overview-title {
+            font-family: var(--font-display);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-top: 2px;
+            transition: color 0.2s ease;
+        }
+
+        .overview-card:hover .overview-title {
+            color: var(--color-cyan);
+        }
+
+        .overview-desc {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .overview-footer-links {
+            display: flex;
+            gap: var(--space-xs);
+            margin-top: var(--space-sm);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: var(--space-xs);
+        }
+
+        .overview-link-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--color-text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .overview-link-icon:hover {
+            color: var(--color-cyan);
+            background: var(--color-cyan-muted);
+            border-color: rgba(0, 240, 255, 0.2);
+            box-shadow: 0 0 8px var(--color-cyan-glow);
+        }
+
+        .project-links {
+            display: flex;
+            gap: var(--space-xs);
+            margin-top: var(--space-sm);
+        }
+
+        .project-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--color-text-secondary);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 6px var(--space-sm);
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
+        }
+
+        .project-link-btn:hover {
+            color: var(--color-cyan);
+            background: var(--color-cyan-muted);
+            border-color: rgba(0, 240, 255, 0.25);
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.05);
+        }
+
+        .project-link-btn svg {
+            stroke-width: 2.5;
+        }
+
+        .projects-container {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xl);
+        }
+
+        .project-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            transition: all 0.3s ease;
+        }
+
+        .project-card:hover {
+            border-color: rgba(0, 240, 255, 0.15);
+            background: rgba(255, 255, 255, 0.015);
+        }
+
+        .project-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: var(--space-sm);
+            margin-bottom: var(--space-sm);
+        }
+
+        .project-title-area {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .project-number {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--color-teal);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .project-title {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .project-desc {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: var(--space-xl);
+            align-items: start;
+        }
+
+        .project-slider {
+            height: 260px !important;
+        }
+
+        /* Toast Alert */
+        .toast {
+            position: fixed;
+            bottom: var(--space-xl);
+            right: var(--space-xl);
+            background: var(--color-bg-darker);
+            border: 1px solid var(--color-cyan);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-xl);
+            color: var(--color-text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shadow-glow-cyan), 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            z-index: 1000;
+            transform: translateY(100px) scale(0.9);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            color: var(--color-cyan);
+            display: flex;
+            align-items: center;
+        }
+
+        /* Custom Scrollbar for Browser */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--color-bg-base);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-cyan-glow);
+        }
+
+        /* Go Top Button CSS */
+        .go-top-btn {
+            position: fixed;
+            bottom: 32px;
+            right: 26px;
+            /* Align horizontally with the center of the collapsed vertical menu */
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(10, 22, 38, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--color-panel-border);
+            box-shadow: var(--shadow-panel);
+            color: var(--color-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            visibility: hidden;
+            z-index: 997;
+            outline: none;
+        }
+
+        .go-top-btn.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .go-top-btn:hover {
+            border-color: var(--color-cyan);
+            color: var(--color-cyan);
+            box-shadow: var(--shadow-panel), 0 0 15px var(--color-cyan-glow);
+            transform: translateY(-3px);
+        }
+
+        .go-top-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .app-container {
+                flex-direction: column;
+                padding: var(--space-xl) var(--space-md);
+                gap: var(--space-xl);
+                margin-top: 80px;
+                /* spacing for fixed header */
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                top: 0;
+            }
+
+            .header-nav {
+                position: fixed;
+                top: var(--space-xs);
+                width: calc(100% - 24px - var(--scrollbar-width, 0px));
+                padding: var(--space-2xs) var(--space-md);
+            }
+
+            .footer-panel {
+                width: calc(100% - 24px);
+                padding: var(--space-xl) var(--space-md) !important;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: var(--space-lg);
+            }
+
+            .go-top-btn {
+                right: 16px;
+                bottom: 24px;
+            }
+
+            .nav-list-horizontal .nav-item a {
+                padding: var(--space-2xs) var(--space-sm);
+                font-size: 13px;
+            }
+
+            .nav-menu-panel {
+                display: none;
+                /* Hide side panel menu on mobile/tablet */
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                margin-top: 110px;
+                /* more spacing for wrapped header on mobile */
+            }
+
+            .projects-overview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .project-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: var(--space-lg);
+                text-align: center;
+            }
+
+            .footer-info {
+                text-align: center;
+            }
+
+            .edu-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-md);
+            }
+
+            .slider-wrapper {
+                height: 320px;
+            }
+
+            .project-slider {
+                height: 200px !important;
+            }
+
+            .nav-list-horizontal {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 2px;
+            }
+
+            .nav-list-horizontal .nav-item a {
+                font-size: 11px;
+                padding: 4px var(--space-xs);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ambient-glow-2"></div>
+
+    <!-- Pill-shaped Horizontal Header Navigation Menu (Full Width, Floating) -->
+    <header class="header-nav">
+        <div class="header-brand">
+            <a href="#intro" class="brand-logo-text">Annghdev</a>
+        </div>
+        <nav aria-label="Menu chính">
+            <ul class="nav-list-horizontal">
+                <li class="nav-item active" id="nav-intro">
+                    <a href="#intro">Giới Thiệu</a>
+                </li>
+                <li class="nav-item" id="nav-education">
+                    <a href="#education">Học Vấn</a>
+                </li>
+                <li class="nav-item" id="nav-experience">
+                    <a href="#experience">Kinh Nghiệm</a>
+                </li>
+                <li class="nav-item" id="nav-projects">
+                    <a href="#projects">Dự Án Nổi Bật</a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="app-container">
+
+        <!-- ==========================================
+             SIDEBAR PANEL (LEFT)
+             ========================================== -->
+        <aside class="sidebar">
+
+            <!-- Combined Profile Info & Contact Card -->
+            <div class="sidebar-profile">
+                <div class="avatar-glow-wrapper">
+                    <div class="profile-avatar-container">
+                        <img src="assets/profile.png" alt="Nguyễn Hữu An" class="profile-avatar">
+                        <div class="avatar-status-dot" title="Sẵn sàng làm việc"></div>
+                    </div>
+                </div>
+
+                <h1 class="profile-name">Nguyễn Hữu An</h1>
+                <p class="profile-title">.NET Developer</p>
+
+                <div class="profile-divider"></div>
+
+                <h3 class="panel-title"
+                    style="font-size: 13px; border-bottom: none; margin-bottom: var(--space-sm); padding-bottom: 0;">
+                    Thông Tin Cá Nhân</h3>
+                <div class="snapshot-list">
+
+                    <!-- Date of Birth -->
+                    <div class="snapshot-item">
+                        <div class="snapshot-num">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </div>
+                        <div class="snapshot-content">
+                            <span class="snapshot-label">Ngày sinh</span>
+                            <span class="snapshot-value">28/03/1998</span>
+                        </div>
+                    </div>
+
+                    <div class="snapshot-divider"></div>
+
+                    <!-- Phone -->
+                    <div class="snapshot-item">
+                        <div class="snapshot-num">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div class="snapshot-content">
+                            <span class="snapshot-label">Điện thoại</span>
+                            <span class="snapshot-value"><a href="tel:0987654321">0967 662 945</a></span>
+                        </div>
+                    </div>
+
+                    <div class="snapshot-divider"></div>
+
+                    <!-- Email -->
+                    <div class="snapshot-item">
+                        <div class="snapshot-num">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
+                                </path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                        </div>
+                        <div class="snapshot-content">
+                            <span class="snapshot-label">Email</span>
+                            <span class="snapshot-value"><a
+                                    href="mailto:an.nguyenhuu@email.com">annghdev@email.com</a></span>
+                        </div>
+                    </div>
+
+                    <div class="snapshot-divider"></div>
+
+                    <!-- Address -->
+                    <div class="snapshot-item">
+                        <div class="snapshot-num">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                        </div>
+                        <div class="snapshot-content">
+                            <span class="snapshot-label">Địa chỉ</span>
+                            <span class="snapshot-value" title="Quận 10, TP. Hồ Chí Minh">Quận 12, TP. HCM</span>
+                        </div>
+                    </div>
+
+                    <div class="snapshot-divider"></div>
+
+                    <!-- Linkedin -->
+                    <div class="snapshot-item">
+                        <div class="snapshot-num">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z">
+                                </path>
+                                <rect x="2" y="9" width="4" height="12"></rect>
+                                <circle cx="4" cy="4" r="2"></circle>
+                            </svg>
+                        </div>
+                        <div class="snapshot-content">
+                            <span class="snapshot-label">Linkedin</span>
+                            <span class="snapshot-value"><a href="https://www.linkedin.com/in/annghdev"
+                                    target="_blank">linkedin.com/in/annghdev</a></span>
+                        </div>
+                    </div>
+
+                    <div class="snapshot-divider"></div>
+
+                    <!-- Github -->
+                    <div class="snapshot-item">
+                        <div class="snapshot-num">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                                </path>
+                            </svg>
+                        </div>
+                        <div class="snapshot-content">
+                            <span class="snapshot-label">Github</span>
+                            <span class="snapshot-value"><a href="https://github.com/annghdev"
+                                    target="_blank">github.com/annghdev</a></span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ==========================================
+             MAIN CONTENT PANEL (RIGHT)
+             ========================================== -->
+        <main class="main-content">
+
+            <!-- INTRODUCTION SECTION -->
+            <section id="intro" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#01</span> Giới thiệu</h2>
+                    <span class="section-badge">Introduction</span>
+                </div>
+
+                <p class="intro-text">
+                    Xin chào! Tôi là Nguyễn Hữu An - Cử nhân Công nghệ thông tin mới tốt nghiệp chuyên ngành Công nghệ
+                    phần mềm tại trường Đại học Ngoại ngữ - Tin học TP.HCM (HUFLIT).
+                    Là một lập trình viên có kiến thức nền tảng về công nghệ .NET, tôi tập trung phát triển các hệ thống
+                    Backend dễ mở rộng và có khả năng bảo trì tốt vào các dự án thực tiễn. Tôi luôn sẵn sàng học hỏi,
+                    tiếp thu công nghệ mới và phát triển kỹ năng làm việc để trở thành một kỹ sư phần mềm chuyên nghiệp.
+                </p>
+
+                <div class="tech-stack-container">
+                    <h3 class="subsection-title">Tech Stack</h3>
+                    <div class="tech-grid">
+
+                        <!-- Backend -->
+                        <div class="tech-group-card">
+                            <h4 class="tech-group-title">Backend</h4>
+                            <div class="tags-flex">
+                                <span class="tag-solid">.NET 8+</span>
+                                <span class="tag-solid">ASP.NET Core</span>
+                                <span class="tag-solid">RESTful API</span>
+                                <span class="tag-solid">Entity Framework Core</span>
+                                <span class="tag-solid">Clean Architecture</span>
+                                <span class="tag-solid">xUnit</span>
+                            </div>
+                        </div>
+
+                        <!-- Database -->
+                        <div class="tech-group-card">
+                            <h4 class="tech-group-title">Database</h4>
+                            <div class="tags-flex">
+                                <span class="tag-solid">SQL Server</span>
+                                <span class="tag-solid">PostgreSQL</span>
+                            </div>
+                        </div>
+
+                        <!-- Frontend -->
+                        <div class="tech-group-card">
+                            <h4 class="tech-group-title">Frontend</h4>
+                            <div class="tags-flex">
+                                <span class="tag-solid">HTML</span>
+                                <span class="tag-solid">CSS</span>
+                                <span class="tag-solid">JavaScript</span>
+                                <span class="tag-solid">Razor Engine (MVC/Blazor)</span>
+                            </div>
+                        </div>
+
+                        <!-- Other Tools -->
+                        <div class="tech-group-card">
+                            <h4 class="tech-group-title">Other Tools</h4>
+                            <div class="tags-flex">
+                                <span class="tag-solid">Git</span>
+                                <span class="tag-solid">GitHub</span>
+                                <span class="tag-solid">Jira</span>
+                                <span class="tag-solid">Docker</span>
+                                <span class="tag-solid">Postman</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- EDUCATION SECTION -->
+            <section id="education" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#02</span> Học vấn</h2>
+                    <span class="section-badge">Education</span>
+                </div>
+
+                <div class="edu-card">
+                    <div class="edu-header">
+                        <div class="edu-logo-wrapper" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path>
+                            </svg>
+                        </div>
+                        <div class="edu-info-box">
+                            <h3 class="edu-school">Trường Đại học Ngoại ngữ - Tin học TP.HCM (HUFLIT)</h3>
+                            <p class="edu-degree">Bằng Cử nhân Công nghệ thông tin</p>
+                            <p class="edu-degree" style="font-weight: 500; color: var(--color-text-primary);">Chuyên
+                                ngành: Công nghệ phần mềm</p>
+                            <div class="edu-meta">
+                                <span class="tag-outline">Niên khóa: 2022 - 2026</span>
+                                <span class="tag-solid"
+                                    style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: var(--color-teal);">GPA:
+                                    3.58 / 4.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-awards-section">
+                        <h3 class="subsection-title">Giải thưởng & Vinh danh</h3>
+                        <ul class="awards-list">
+                            <li>
+                                <span class="award-year">2023</span>
+                                <span class="award-name">Học bổng Sinh viên Nỗ lực năm học 2022 - 2023</span>
+                            </li>
+                            <li>
+                                <span class="award-year">2024</span>
+                                <span class="award-name">Vinh danh Sinh viên Giỏi năm học 2023 - 2024</span>
+                            </li>
+                            <li>
+                                <span class="award-year">2025</span>
+                                <span class="award-name">Vinh danh Sinh viên Giỏi năm học 2024 - 2025</span>
+                            </li>
+                            <li>
+                                <span class="award-year">2026</span>
+                                <span class="award-name">Vinh danh Sinh viên Tốt nghiệp Loại Giỏi năm 2026</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Graduation Photos Slideshow -->
+                <div class="slider-container" id="grad-slider">
+                    <h3 class="subsection-title">Hình ảnh tốt nghiệp</h3>
+                    <div class="slider-wrapper">
+                        <div class="slider-slides">
+
+                            <!-- Slide 1 -->
+                            <div class="slide active">
+                                <img src="assets/anh-tot-nghiep-1.jpg" alt="Lễ tốt nghiệp HUFLIT - 1">
+                                <div class="slide-caption">Lễ tốt nghiệp Đại học HUFLIT niên khóa 2022 - 2026</div>
+                            </div>
+
+                            <!-- Slide 2 -->
+                            <div class="slide">
+                                <img src="assets/anh-tot-nghiep-2.jpg" alt="Lễ tốt nghiệp HUFLIT - 2">
+                                <div class="slide-caption">Khoảnh khắc vinh danh Sinh viên tốt nghiệp Loại Giỏi</div>
+                            </div>
+
+                            <!-- Slide 3 -->
+                            <div class="slide">
+                                <img src="assets/anh-tot-nghiep-3.jpg" alt="Lễ tốt nghiệp HUFLIT - 3">
+                                <div class="slide-caption">Chụp hình lưu niệm cùng các Thầy Cô Khoa Công nghệ thông tin
+                                </div>
+                            </div>
+
+                            <!-- Slide 4 -->
+                            <div class="slide">
+                                <img src="assets/anh-tot-nghiep-4.jpg" alt="Lễ tốt nghiệp HUFLIT - 4">
+                                <div class="slide-caption">Gia đình và bạn bè chia sẻ niềm vui trong ngày lễ tốt nghiệp
+                                </div>
+                            </div>
+
+                            <!-- Slide 5 -->
+                            <div class="slide">
+                                <img src="assets/anh-tot-nghiep-5.png" alt="Bằng tốt nghiệp HUFLIT">
+                                <div class="slide-caption">Tấm bằng Cử nhân Công nghệ thông tin loại Giỏi chính thức
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Navigation Buttons -->
+                        <button class="slider-btn prev-btn" aria-label="Hình ảnh trước">&lt;</button>
+                        <button class="slider-btn next-btn" aria-label="Hình ảnh sau">&gt;</button>
+
+                        <!-- Dots Navigation -->
+                        <div class="slider-dots">
+                            <span class="dot active" data-slide="0"></span>
+                            <span class="dot" data-slide="1"></span>
+                            <span class="dot" data-slide="2"></span>
+                            <span class="dot" data-slide="3"></span>
+                            <span class="dot" data-slide="4"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- WORK EXPERIENCE SECTION -->
+            <section id="experience" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#03</span> Kinh nghiệm</h2>
+                    <span class="section-badge">Experience</span>
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-header">
+                            <span class="timeline-time">10/2025 - 3/2026</span>
+                            <h4 class="timeline-title">Thực tập sinh .NET</h4>
+                            <span class="timeline-company">Công ty TNHH Phần mềm Bảo Quốc</span>
+                        </div>
+                        <div class="timeline-content">
+                            <ul class="timeline-bullets">
+                                <li>Phát triển các tính năng và module nghiệp vụ backend cho dự án quản lý doanh nghiệp
+                                    sử dụng <strong>ASP.NET Core Web API</strong> và <strong>C#</strong>.</li>
+                                <li>Thiết kế, xây dựng và chuẩn hóa các endpoint RESTful API đáp ứng các tiêu chí bảo
+                                    mật, kiểm soát lỗi chặt chẽ và tốc độ phản hồi tối ưu.</li>
+                                <li>Tối ưu hóa các truy vấn cơ sở dữ liệu quan hệ, tích hợp các cơ chế quan hệ phức tạp
+                                    thông qua <strong>Entity Framework Core</strong> trên hệ quản trị cơ sở dữ liệu
+                                    <strong>SQL Server</strong>.
+                                </li>
+                                <li>Tham gia quy trình triển khai phần mềm theo mô hình <strong>Clean
+                                        Architecture</strong>, hỗ trợ đội ngũ viết các Unit Test tự động chất lượng bằng
+                                    <strong>xUnit</strong> để đạt được độ tin cậy mã nguồn cao.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HIGHLIGHTED PROJECTS SECTION -->
+            <section id="projects" class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title"><span>#04</span> Dự án nổi bật</h2>
+                    <span class="section-badge">Projects</span>
+                </div>
+
+                <!-- Project Overview Card List -->
+                <div class="projects-overview-grid">
+                    <div class="overview-card"
+                        onclick="document.getElementById('project1').scrollIntoView({behavior: 'smooth'})">
+                        <div class="overview-card-header">
+                            <span class="overview-num">Dự Án 01</span>
+                            <span class="overview-tech">.NET 8 / Redis</span>
+                        </div>
+                        <h4 class="overview-title">E-Commerce Web API</h4>
+                        <p class="overview-desc">Hệ thống API backend toàn diện phục vụ cho nền tảng thương mại điện tử
+                            quy mô vừa.</p>
+                        <div class="overview-footer-links" onclick="event.stopPropagation();">
+                            <a href="https://github.com/annghdev/ecommerce-api" target="_blank"
+                                class="overview-link-icon" title="GitHub Code">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                                    </path>
+                                </svg>
+                            </a>
+                            <a href="https://demo.annghdev.com/ecommerce" target="_blank" class="overview-link-icon"
+                                title="Web Demo">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                    <path
+                                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                                    </path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="overview-card"
+                        onclick="document.getElementById('project2').scrollIntoView({behavior: 'smooth'})">
+                        <div class="overview-card-header">
+                            <span class="overview-num">Dự Án 02</span>
+                            <span class="overview-tech">Blazor / SignalR</span>
+                        </div>
+                        <h4 class="overview-title">Real-time Task Manager</h4>
+                        <p class="overview-desc">Hệ thống quản lý công việc và dự án nội bộ, cập nhật tiến độ theo thời
+                            gian thực.</p>
+                        <div class="overview-footer-links" onclick="event.stopPropagation();">
+                            <a href="https://github.com/annghdev/task-manager" target="_blank"
+                                class="overview-link-icon" title="GitHub Code">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                                    </path>
+                                </svg>
+                            </a>
+                            <a href="https://demo.annghdev.com/task-manager" target="_blank" class="overview-link-icon"
+                                title="Web Demo">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                    <path
+                                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                                    </path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="projects-container">
+
+                    <!-- PROJECT 1 -->
+                    <article id="project1" class="project-card">
+                        <div class="project-header-row">
+                            <div class="project-title-area">
+                                <span class="project-number">Dự Án 01</span>
+                                <h3 class="project-title">E-Commerce Web API Platform</h3>
+                            </div>
+                            <div class="project-tags">
+                                <span class="tag-solid">ASP.NET Core</span>
+                                <span class="tag-solid">EF Core</span>
+                                <span class="tag-solid">SQL Server</span>
+                                <span class="tag-solid">Redis</span>
+                                <span class="tag-solid">Docker</span>
+                            </div>
+                        </div>
+
+                        <p class="project-desc">
+                            Hệ thống API backend toàn diện phục vụ cho nền tảng thương mại điện tử quy mô vừa, hỗ trợ
+                            tích hợp cổng thanh toán trực tuyến và cơ chế bộ nhớ đệm tăng tốc độ truy xuất.
+                        </p>
+
+                        <div class="project-grid">
+                            <div class="project-bullets-area">
+                                <h4 class="subsection-title">Công việc thực hiện</h4>
+                                <ul class="timeline-bullets">
+                                    <li>Thiết kế kiến trúc hệ thống áp dụng mô hình kiến trúc sạch <strong>Clean
+                                            Architecture</strong> kết hợp với pattern <strong>CQRS (MediatR)</strong>
+                                        giúp tách biệt hoàn toàn nghiệp vụ đọc và ghi dữ liệu.</li>
+                                    <li>Triển khai cơ chế xác thực quyền người dùng bằng JWT Token và phân quyền chi
+                                        tiết cho quản trị viên, người bán hàng và người mua hàng.</li>
+                                    <li>Tích hợp cổng thanh toán <strong>VNPay</strong>, cấu hình cơ chế cache
+                                        <strong>Redis</strong> cho danh mục sản phẩm phổ biến giúp giảm tải truy vấn SQL
+                                        Server tới 40%.
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Project 1 Slider -->
+                            <div class="slider-container" id="p1-slider">
+                                <div class="slider-wrapper project-slider">
+                                    <div class="slider-slides">
+                                        <div class="slide active">
+                                            <img src="assets/project1-swagger.png" alt="Project 1 Swagger API">
+                                            <div class="slide-caption">Tài liệu API Swagger chuẩn hóa chi tiết cho lập
+                                                trình viên tích hợp</div>
+                                        </div>
+                                        <div class="slide">
+                                            <img src="assets/project1-dashboard.png"
+                                                alt="Project 1 E-Commerce Dashboard">
+                                            <div class="slide-caption">Giao diện thống kê đơn hàng và doanh số bán hàng
+                                                trong quản trị viên</div>
+                                        </div>
+                                    </div>
+                                    <button class="slider-btn prev-btn" aria-label="Slide trước">&lt;</button>
+                                    <button class="slider-btn next-btn" aria-label="Slide sau">&gt;</button>
+                                    <div class="slider-dots">
+                                        <span class="dot active" data-slide="0"></span>
+                                        <span class="dot" data-slide="1"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Project 1 Links -->
+                        <div class="project-links">
+                            <a href="https://github.com/annghdev/ecommerce-api" target="_blank"
+                                class="project-link-btn">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                                    </path>
+                                </svg>
+                                GitHub Code
+                            </a>
+                            <a href="https://demo.annghdev.com/ecommerce" target="_blank" class="project-link-btn">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                    <path
+                                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                                    </path>
+                                </svg>
+                                Web Demo
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- PROJECT 2 -->
+                    <article id="project2" class="project-card">
+                        <div class="project-header-row">
+                            <div class="project-title-area">
+                                <span class="project-number">Dự Án 02</span>
+                                <h3 class="project-title">Real-time Task Management System</h3>
+                            </div>
+                            <div class="project-tags">
+                                <span class="tag-solid">Blazor Server</span>
+                                <span class="tag-solid">PostgreSQL</span>
+                                <span class="tag-solid">SignalR</span>
+                                <span class="tag-solid">Identity</span>
+                            </div>
+                        </div>
+
+                        <p class="project-desc">
+                            Hệ thống quản lý công việc và dự án nội bộ cho đội ngũ phát triển, cập nhật thông tin và
+                            tiến độ dự án theo thời gian thực (real-time).
+                        </p>
+
+                        <div class="project-grid">
+                            <div class="project-bullets-area">
+                                <h4 class="subsection-title">Công việc thực hiện</h4>
+                                <ul class="timeline-bullets">
+                                    <li>Xây dựng ứng dụng web tương tác mượt mà bằng <strong>Blazor Server</strong> và
+                                        thiết kế luồng thông tin real-time bằng <strong>SignalR</strong> để cập nhật thẻ
+                                        công việc tức thì.</li>
+                                    <li>Thiết lập cơ sở dữ liệu quan hệ trên <strong>PostgreSQL</strong>, tối ưu hóa câu
+                                        lệnh LINQ và thiết lập Indexing để đảm bảo hệ thống phản hồi nhanh với dữ liệu
+                                        lớn.</li>
+                                    <li>Tích hợp cơ chế đăng ký/đăng nhập, phân quyền Role-based dựa trên thư viện bảo
+                                        mật tiêu chuẩn <strong>ASP.NET Core Identity</strong>.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Project 2 Slider -->
+                            <div class="slider-container" id="p2-slider">
+                                <div class="slider-wrapper project-slider">
+                                    <div class="slider-slides">
+                                        <div class="slide active">
+                                            <img src="assets/project2-kanban.png" alt="Project 2 Kanban Board">
+                                            <div class="slide-caption">Bảng Kanban kéo thả hỗ trợ thay đổi trạng thái
+                                                công việc real-time</div>
+                                        </div>
+                                        <div class="slide">
+                                            <img src="assets/project2-gantt.png" alt="Project 2 Gantt Chart">
+                                            <div class="slide-caption">Biểu đồ Gantt theo dõi tiến độ hoàn thành các
+                                                giai đoạn trong dự án</div>
+                                        </div>
+                                    </div>
+                                    <button class="slider-btn prev-btn" aria-label="Slide trước">&lt;</button>
+                                    <button class="slider-btn next-btn" aria-label="Slide sau">&gt;</button>
+                                    <div class="slider-dots">
+                                        <span class="dot active" data-slide="0"></span>
+                                        <span class="dot" data-slide="1"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Project 2 Links -->
+                        <div class="project-links">
+                            <a href="https://github.com/annghdev/task-manager" target="_blank" class="project-link-btn">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+                                    </path>
+                                </svg>
+                                GitHub Code
+                            </a>
+                            <a href="https://demo.annghdev.com/task-manager" target="_blank" class="project-link-btn">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                                    <path
+                                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                                    </path>
+                                </svg>
+                                Web Demo
+                            </a>
+                        </div>
+                    </article>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- FOOTER PANEL -->
+    <footer class="footer-panel section-card">
+        <div class="footer-grid">
+            <div class="footer-info">
+                <h3 class="footer-logo"> &copy; Annghdev 2026</h3>
+                <p class="footer-desc"> .NET Developer</p>
+                <p class="footer-desc"> Backend Development</p>
+                <p class="footer-desc"> Software Engineer</p>
+
+            </div>
+            <div class="footer-links-group">
+                <h4 class="footer-links-title">Liên kết nhanh</h4>
+                <ul class="footer-links-list">
+                    <li><a href="#intro">Giới Thiệu</a></li>
+                    <li><a href="#education">Học Vấn</a></li>
+                    <li><a href="#experience">Kinh Nghiệm</a></li>
+                    <li><a href="#projects">Dự Án Nổi Bật</a></li>
+                </ul>
+            </div>
+            <div class="footer-links-group">
+                <h4 class="footer-links-title">Kết nối</h4>
+                <ul class="footer-links-list">
+                    <li><a href="https://github.com/annghdev" target="_blank">GitHub Profile ↗</a></li>
+                    <li><a href="https://www.linkedin.com/in/annghdev/" target="_blank">LinkedIn Profile ↗</a></li>
+                    <li><a href="tel:0967662945">SĐT: 0967 662 945</a></li>
+                    <li><a href="mailto:annghdev@email.com">Email: annghdev@email.com</a></li>
+                </ul>
+            </div>
+            <div class="footer-links-group">
+                <h4 class="footer-links-title">Tài nguyên & Demo</h4>
+                <ul class="footer-links-list">
+                    <li><a href="https://learn.microsoft.com/en-us/dotnet/" target="_blank">Microsoft .NET Learn ↗</a>
+                    </li>
+                    <li><a href="https://roadmap.sh/aspnet-core" target="_blank">ASP.NET Core Roadmap ↗</a></li>
+                    <li><a href="#project1">Demo E-Commerce API ↗</a></li>
+                    <li><a href="#project2">Demo Task Management ↗</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-divider"></div>
+    </footer>
+
+    <!-- 2-MODE SIDE NAVIGATION MENU (REPLACES BOOKMARK) -->
+    <div class="nav-menu-panel collapsed" id="nav-menu-panel">
+        <div class="menu-panel-header">
+            <span class="menu-title-text">Mục lục</span>
+            <button class="menu-expand-btn" id="menu-expand-btn" aria-label="Mở rộng menu">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <nav class="menu-panel-nav" aria-label="Menu dọc">
+            <ul class="panel-nav-list">
+                <li class="panel-nav-item active" data-target="intro">
+                    <a href="#intro">
+                        <span class="nav-icon">#01.</span>
+                        <span class="nav-text">Giới Thiệu</span>
+                    </a>
+                </li>
+                <li class="panel-nav-item" data-target="education">
+                    <a href="#education">
+                        <span class="nav-icon">#02.</span>
+                        <span class="nav-text">Học Vấn</span>
+                    </a>
+                </li>
+                <li class="panel-nav-item" data-target="experience">
+                    <a href="#experience">
+                        <span class="nav-icon">#03.</span>
+                        <span class="nav-text">Kinh Nghiệm</span>
+                    </a>
+                </li>
+                <li class="panel-nav-item" data-target="projects">
+                    <a href="#projects">
+                        <span class="nav-icon">#04.</span>
+                        <span class="nav-text">Dự Án Nổi Bật</span>
+                    </a>
+                    <ul class="panel-sub-nav">
+                        <li class="panel-sub-nav-item" data-target="project1">
+                            <a href="#project1">
+                                <span class="nav-icon">P1.</span>
+                                <span class="nav-text">E-Commerce Web API</span>
+                            </a>
+                        </li>
+                        <li class="panel-sub-nav-item" data-target="project2">
+                            <a href="#project2">
+                                <span class="nav-icon">P2.</span>
+                                <span class="nav-text">Task Management System</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- GO TOP BUTTON -->
+    <button class="go-top-btn" id="go-top-btn" aria-label="Lên đầu trang">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+    </button>
+
+    <!-- TOAST NOTIFICATION FOR LINK COPIES (OPTIONAL EXTRA UI) -->
+    <div id="toast-notification" class="toast" role="alert" aria-live="assertive">
+        <span class="toast-icon">✓</span>
+        <span id="toast-message">Thông tin đã được copy!</span>
+    </div>
+
+    <!-- ==========================================
+         INTERACTIVE JAVASCRIPT
+         ========================================== -->
+    <script>
+        // --- 0. SCROLLBAR WIDTH DETECTION FOR ALIGNMENT ---
+        function updateScrollbarWidth() {
+            const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+            document.documentElement.style.setProperty('--scrollbar-width', `${scrollbarWidth}px`);
+        }
+        window.addEventListener('resize', updateScrollbarWidth);
+        window.addEventListener('load', updateScrollbarWidth);
+        updateScrollbarWidth();
+
+        // --- 1. SLIDER IMPLEMENTATION ---
+        class ImageSlider {
+            constructor(containerId) {
+                this.container = document.getElementById(containerId);
+                if (!this.container) return;
+
+                this.slides = this.container.querySelectorAll('.slide');
+                this.dots = this.container.querySelectorAll('.dot');
+                this.prevBtn = this.container.querySelector('.prev-btn');
+                this.nextBtn = this.container.querySelector('.next-btn');
+                this.currentIndex = 0;
+
+                this.init();
+            }
+
+            init() {
+                if (this.prevBtn) {
+                    this.prevBtn.addEventListener('click', () => this.prev());
+                }
+                if (this.nextBtn) {
+                    this.nextBtn.addEventListener('click', () => this.next());
+                }
+
+                this.dots.forEach((dot, index) => {
+                    dot.addEventListener('click', () => this.goTo(index));
+                });
+            }
+
+            showSlide(index) {
+                if (index < 0) index = this.slides.length - 1;
+                if (index >= this.slides.length) index = 0;
+
+                this.slides.forEach(slide => slide.classList.remove('active'));
+                this.dots.forEach(dot => dot.classList.remove('active'));
+
+                this.slides[index].classList.add('active');
+                if (this.dots[index]) this.dots[index].classList.add('active');
+
+                this.currentIndex = index;
+            }
+
+            next() {
+                this.showSlide(this.currentIndex + 1);
+            }
+
+            prev() {
+                this.showSlide(this.currentIndex - 1);
+            }
+
+            goTo(index) {
+                this.showSlide(index);
+            }
+        }
+
+        // Initialize sliders on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            new ImageSlider('grad-slider');
+            new ImageSlider('p1-slider');
+            new ImageSlider('p2-slider');
+        });
+
+
+        // --- 2. SMOOTH NAV & SCROLL SPY INTERSECTION OBSERVER ---
+        const sections = document.querySelectorAll('section[id], article[id]');
+        const headerNavItems = document.querySelectorAll('.nav-list-horizontal .nav-item');
+        const sideNavItems = document.querySelectorAll('.panel-nav-item, .panel-sub-nav-item');
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '-30% 0px -55% 0px', // Trigger when section occupies the mid-section
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+
+                    // Update Header Active State
+                    headerNavItems.forEach(item => item.classList.remove('active'));
+                    let headerActiveId = id;
+                    if (id === 'project1' || id === 'project2') {
+                        headerActiveId = 'projects';
+                    }
+                    const activeHeaderNav = document.getElementById(`nav-${headerActiveId}`);
+                    if (activeHeaderNav) {
+                        activeHeaderNav.classList.add('active');
+                    }
+
+                    // Update Side Menu Active State
+                    sideNavItems.forEach(item => item.classList.remove('active'));
+                    const activeSideNav = document.querySelector(`[data-target="${id}"]`);
+                    if (activeSideNav) {
+                        activeSideNav.classList.add('active');
+
+                        // If active is sub-nav project, also activate parent projects menu
+                        if (id === 'project1' || id === 'project2') {
+                            const parentProjectsMenu = document.querySelector('[data-target="projects"]');
+                            if (parentProjectsMenu) {
+                                parentProjectsMenu.classList.add('active');
+                            }
+                        }
+                    }
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+
+
+        // --- 3. TOAST UTILITY FOR COPIED LINKS ---
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Attach toast handler to contact links
+        document.querySelectorAll('.snapshot-value a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetText = link.getAttribute('href');
+                if (targetText && (targetText.startsWith('mailto:') || targetText.startsWith('tel:'))) {
+                    // Do not block default action, but show toast for visual confirmation
+                    const label = targetText.startsWith('mailto:') ? 'địa chỉ Email' : 'số Điện thoại';
+                    showToast(`Đang mở ứng dụng liên hệ cho ${label}...`);
+                } else {
+                    // Links like LinkedIn, GitHub
+                    showToast(`Đang chuyển hướng tới ${link.textContent}...`);
+                }
+            });
+        });
+
+        // --- 4. HEADER SHOW/HIDE ON SCROLL & HOVER ---
+        let lastScrollY = window.scrollY;
+        const header = document.querySelector('.header-nav');
+
+        if (header) {
+            window.addEventListener('scroll', () => {
+                const currentScrollY = window.scrollY;
+                if (currentScrollY > lastScrollY && currentScrollY > 120) {
+                    // Scrolling down: hide header
+                    header.style.transform = 'translate(calc(-50% - var(--scrollbar-width, 0px) / 2), -150%)';
+                    document.body.classList.add('header-hidden');
+                } else {
+                    // Scrolling up: show header
+                    header.style.transform = 'translate(calc(-50% - var(--scrollbar-width, 0px) / 2), 0)';
+                    document.body.classList.remove('header-hidden');
+                }
+                lastScrollY = currentScrollY;
+            });
+
+            // Detect mouse near the top edge of screen to reveal header
+            document.addEventListener('mousemove', (e) => {
+                if (e.clientY < 60) {
+                    header.style.transform = 'translate(calc(-50% - var(--scrollbar-width, 0px) / 2), 0)';
+                    document.body.classList.remove('header-hidden');
+                }
+            });
+        }
+
+        // --- 5. SIDE NAV PANEL MODE TOGGLE ---
+        const navMenuPanel = document.getElementById('nav-menu-panel');
+        const menuExpandBtn = document.getElementById('menu-expand-btn');
+
+        if (navMenuPanel && menuExpandBtn) {
+            menuExpandBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isCollapsed = navMenuPanel.classList.toggle('collapsed');
+                navMenuPanel.classList.toggle('expanded', !isCollapsed);
+                menuExpandBtn.setAttribute('aria-label', isCollapsed ? 'Mở rộng menu' : 'Thu gọn menu');
+            });
+        }
+
+        // --- 6. GO TOP BUTTON LOGIC ---
+        const goTopBtn = document.getElementById('go-top-btn');
+        if (goTopBtn) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    goTopBtn.classList.add('show');
+                } else {
+                    goTopBtn.classList.remove('show');
+                }
+            });
+            goTopBtn.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>
